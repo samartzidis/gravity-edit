@@ -5,7 +5,6 @@
 ```drawio
 ./diagram.drawio
 ```
-
 ```mermaid
 mindmap
   root((SOLID))
@@ -20,7 +19,6 @@ mindmap
     Dependency Inversion
       Abstractions over details
 ```
-
 ## Single Responsibility
 
 A class should have **only one reason to change**. Each module should focus on a *single job*, such as parsing input, storing data, or sending notifications. When responsibilities are separated, changes in one area are less likely to break unrelated behavior.
@@ -40,3 +38,5 @@ Clients should not depend on methods they **do not use**. Prefer several *small,
 ## Dependency Inversion
 
 **High-level** modules should not depend on **low-level** details. Both should depend on *abstractions*. Concrete implementations are wired in at the edges, which makes systems easier to test and swap.
+
+![Dependency Inversion: OrderService depends on the PaymentGateway interface, which CardGateway and InvoiceGateway implement](./dependency-inversion.svg)

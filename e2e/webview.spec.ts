@@ -193,6 +193,96 @@ test.describe('links', () => {
   });
 });
 
+test.describe('image sizing', () => {
+  // The library wraps each image in an inline-block that sizes itself to the image, so an image
+  // with no size of its own (an SVG with width="100%" and no height) rendered 0x0. Editor.tsx
+  // marks such images' wrappers so they fill the line, as browsers and GitHub show them.
+  const box = async (page: Page, n = 0) => {
+    const img = page.locator('.ProseMirror [data-qa="g-md-image"] img').nth(n);
+    await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+    return img.evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      const p = e.closest('p')!.getBoundingClientRect();
+      return {width: Math.round(r.width), height: Math.round(r.height), lineWidth: Math.round(p.width)};
+    });
+  };
+
+  test('an SVG with no size of its own (width="100%") fills the line instead of rendering 0x0', async ({page}) => {
+    await openEditor(page, 'Before\n\n![unsized](percent-width.svg)\n');
+    await expect.poll(async () => (await box(page)).width).toBeGreaterThan(0);
+    const {width, height, lineWidth} = await box(page);
+    expect(width).toBe(lineWidth);
+    expect(height).toBe(Math.round(width / 2)); // keeps the viewBox's 400x200 aspect ratio
+  });
+
+  test('the same works for an unsized image inline in text', async ({page}) => {
+    await openEditor(page, 'Text ![unsized](percent-width.svg) more\n');
+    await expect.poll(async () => (await box(page)).width).toBeGreaterThan(0);
+  });
+
+  test('an image with its own size keeps it', async ({page}) => {
+    await openEditor(page, '![sized](fixed-size.svg)\n');
+    await expect.poll(async () => (await box(page)).width).toBe(120);
+    expect((await box(page)).height).toBe(60);
+  });
+
+  test('a size given in the markdown wins over filling the line', async ({page}) => {
+    const wv = await openEditor(page, '![unsized](percent-width.svg =200x)\n');
+    await expect.poll(async () => (await box(page)).width).toBe(200);
+    // The wrapper (where the resize handles sit) must hug the image, not span the line.
+    const wrapperWidth = await page.locator('.g-md-img-size-node-view__wrapper').first()
+      .evaluate((e) => Math.round(e.getBoundingClientRect().width));
+    expect(wrapperWidth).toBe(200);
+    expect(await wv.flush()).toBe('![unsized](percent-width.svg =200x)');
+  });
+
+  test('resizing an unsized image with its handle sizes it, and its wrapper then hugs it', async ({page}) => {
+    const wv = await openEditor(page, 'Before\n\n![unsized](percent-width.svg)\n');
+    await expect.poll(async () => (await box(page)).width).toBeGreaterThan(0);
+    const {lineWidth} = await box(page);
+    await page.locator('.ProseMirror [data-qa="g-md-image"] img').first().hover();
+    const handle = page.locator('.g-md-resizable__resizer-wrapper_right').first();
+    await expect(handle).toBeVisible();
+    const h = (await handle.boundingBox())!;
+    await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(h.x + h.width / 2 - 300, h.y + h.height / 2, {steps: 10});
+    await page.mouse.up();
+    await expect.poll(() => wv.flush()).toMatch(/^Before\n\n!\[unsized\]\(percent-width\.svg =\d+x\d*\)$/);
+    await page.mouse.move(0, 0); // un-hover; the image animates its width (0.15s), hence the polls
+    await expect.poll(async () => (await box(page)).width).toBeLessThan(lineWidth - 200);
+    // The wrapper positions the resize handles, so it must shrink with the image.
+    const wrapper = page.locator('.g-md-img-size-node-view__wrapper').first();
+    await expect.poll(async () =>
+      (await wrapper.evaluate((e) => Math.round(e.getBoundingClientRect().width))) - (await box(page)).width,
+    ).toBe(0);
+  });
+
+  test('clearing the size in the image edit form shows the image at full width straight away', async ({page}) => {
+    // Clearing the size changes only the <img> style, not its src, so no load event fires.
+    const wv = await openEditor(page, 'Before\n\n![unsized](percent-width.svg =200x)\n');
+    await expect.poll(async () => (await box(page)).width).toBe(200);
+    await page.locator('.ProseMirror [data-qa="g-md-image"] img').first().hover();
+    await page.locator('[data-qa="g-md-image-settings-button"]').click();
+    await page.locator('[data-qa="g-md-image-settings-menu"]').getByText('Edit').click();
+    await page.getByRole('spinbutton', {name: 'Width'}).fill('');
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect.poll(() => wv.flush()).toBe('Before\n\n![unsized](percent-width.svg)');
+    // Short timeout: in VS Code it only came back when a later reloadImages reloaded the image.
+    await expect.poll(async () => {
+      const b = await box(page);
+      return b.width === b.lineWidth;
+    }, {timeout: 1000}).toBe(true);
+  });
+
+  test('opening a document with an unsized image does not post an edit', async ({page}) => {
+    const wv = await openEditor(page, '![unsized](percent-width.svg)\n');
+    await expect.poll(async () => (await box(page)).width).toBeGreaterThan(0);
+    await page.waitForTimeout(DEBOUNCE_MS * 2);
+    expect(await wv.postedOf('edit')).toEqual([]);
+  });
+});
+
 test.describe('popups vs the sticky toolbar', () => {
   // The toolbar is z-index 2000 and default popups 1000; webviewHtml.ts lifts specific popups.
   // These check the CSS selectors still match the library's current DOM.

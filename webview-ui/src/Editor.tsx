@@ -18,6 +18,7 @@ import {
 import {Drawio, WYSIWYG_RESUMED_EVENT} from './DrawioExtension';
 import {MdTableDnd} from './MdTableDnd';
 import {computeRelativePath, encodeMdPath, escapeTableCellPipes, isAbsolutePath, splitFrontmatter} from './markdownUtils';
+import {watchUnsizedImages} from './unsizedImages';
 import {MarkdownEditorView, useMarkdownEditor, wysiwygToolbarConfigs} from '@gravity-ui/markdown-editor';
 import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
 // The _/* wildcard export is the library's documented pattern for toolbar customisation —
@@ -591,6 +592,10 @@ function LoadedEditor({initialMarkup, docDirRef, config}: {initialMarkup: string
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, []);
+
+  // Images with no size of their own (e.g. an SVG with width="100%") would render 0x0 in the
+  // library's image wrapper; let them fill the line as browsers show them. See unsizedImages.ts.
+  useEffect(() => watchUnsizedImages(document), []);
 
   // Clicking a link inside the editor content area positions the cursor there (default
   // ProseMirror behaviour) instead of navigating - the library's own link tooltip then
