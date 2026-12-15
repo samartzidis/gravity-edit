@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="340" viewBox="0 0 640 340" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Dependency Inversion: OrderService depends on the PaymentGateway interface; CardGateway and InvoiceGateway implement it</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b4252"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M1,1 L12,6 L1,11 z" fill="#ffffff" stroke="#3b4252" stroke-width="1.2"/>
+    </marker>
+  </defs>
+
+  <rect width="640" height="340" fill="#ffffff"/>
+
+  <!-- Layer bands -->
+  <rect x="10" y="10"  width="620" height="90"  rx="8" fill="#f4f6fa"/>
+  <rect x="10" y="115" width="620" height="100" rx="8" fill="#f4f6fa"/>
+  <rect x="10" y="230" width="620" height="95"  rx="8" fill="#f4f6fa"/>
+  <g font-size="11" font-weight="600" fill="#7b8494" letter-spacing="1" text-anchor="end">
+    <text x="618" y="28">HIGH-LEVEL POLICY</text>
+    <text x="618" y="133">ABSTRACTION</text>
+    <text x="618" y="248">LOW-LEVEL DETAILS</text>
+  </g>
+
+  <!-- Dependencies -->
+  <line x1="320" y1="88" x2="320" y2="144" stroke="#3b4252" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="330" y="121" font-size="12" fill="#3b4252" font-style="italic">depends on</text>
+
+  <g stroke="#3b4252" stroke-width="1.6" stroke-dasharray="6 4" fill="none">
+    <line x1="180" y1="262" x2="269" y2="202" marker-end="url(#triangle)"/>
+    <line x1="460" y1="262" x2="371" y2="202" marker-end="url(#triangle)"/>
+  </g>
+  <text x="320" y="240" font-size="12" fill="#3b4252" font-style="italic" text-anchor="middle">implements</text>
+
+  <!-- High-level module -->
+  <rect x="240" y="38" width="160" height="50" rx="6" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+  <text x="320" y="68" font-size="15" font-weight="600" fill="#1f3f86" text-anchor="middle">OrderService</text>
+
+  <!-- Abstraction -->
+  <rect x="220" y="145" width="200" height="56" rx="6" fill="#fff7e0" stroke="#c98a00" stroke-width="1.6"/>
+  <text x="320" y="166" font-size="11" font-style="italic" fill="#8a5d00" text-anchor="middle">«interface»</text>
+  <text x="320" y="188" font-size="15" font-weight="600" fill="#6b4800" text-anchor="middle">PaymentGateway</text>
+
+  <!-- Low-level implementations -->
+  <rect x="90" y="262" width="180" height="50" rx="6" fill="#eaf6ec" stroke="#2f8f46" stroke-width="1.6"/>
+  <text x="180" y="292" font-size="15" font-weight="600" fill="#1d5e2d" text-anchor="middle">CardGateway</text>
+
+  <rect x="370" y="262" width="180" height="50" rx="6" fill="#eaf6ec" stroke="#2f8f46" stroke-width="1.6"/>
+  <text x="460" y="292" font-size="15" font-weight="600" fill="#1d5e2d" text-anchor="middle">InvoiceGateway</text>
+</svg>

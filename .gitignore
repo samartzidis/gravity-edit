@@ -33,3 +33,14 @@ Thumbs.db
 .vscode/launch.json
 .vscode/extensions.json
 
+# Other
+.memory
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+
+# VS Code integration tests
+.vscode-test/
+out-integration/

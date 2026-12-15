@@ -1,0 +1,10 @@
+/*
+  See unsizedImages.ts. A wrapper marked as holding an image with no size of its own takes the
+  full line width, and the image (width: auto) fills it keeping its aspect ratio. Once the image
+  is given a size (`=200x` in the markdown, the edit form, the resize handles), unsizedImages.ts
+  re-measures it and removes the mark, so the wrapper - which also positions the resize
+  handles - hugs the image again.
+*/
+.g-md-img-size-node-view__wrapper.gravity-unsized-image {
+  width: 100%;
+}
